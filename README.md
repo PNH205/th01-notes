@@ -31,6 +31,7 @@ React Native, Expo SDK 58, React Hooks (`useState`, `useEffect`), `FlatList`, `T
 ```text
 App.js                          Lưu danh sách ghi chú và chuyển màn hình
 src/theme.js                    Màu sắc, phông chữ, nhãn, định dạng ngày
+src/useAppFonts.js              Nạp phông chữ và biểu tượng, thử lại khi mạng yếu
 src/screens/NotesListScreen.js  Màn hình danh sách
 src/screens/NoteDetailScreen.js Màn hình chi tiết
 src/screens/NoteFormScreen.js   Màn hình thêm và sửa
@@ -55,7 +56,7 @@ npx expo start
 
 - Xem trên máy tính: nhấn phím `w` để mở bằng trình duyệt.
 - Xem trên điện thoại: cài ứng dụng Expo Go, cho điện thoại và máy tính dùng chung mạng Wi-Fi, rồi quét mã QR.
-- Nếu điện thoại không kết nối được, chạy `npx expo start --clear --tunnel`.
+- Nếu điện thoại không kết nối được, chạy `npx expo start --tunnel ngrok`.
 
 ## Hình ảnh
 
@@ -93,7 +94,7 @@ npx expo start
 
 ## Kết quả kiểm thử
 
-Kiểm thử trên Expo Web, khung màn hình cỡ điện thoại 390 x 844.
+Bảng dưới kiểm thử trên Expo Web, khung màn hình cỡ điện thoại 390 x 844. Ứng dụng cũng đã mở và chạy được trên iPhone (iOS 16) bằng Expo Go.
 
 | Trường hợp | Kết quả |
 | --- | --- |

@@ -1,17 +1,14 @@
 // TH01 - Ứng dụng ghi chú
 // Sinh viên: Phạm Ngọc Hiếu - MSSV: CDCNTT18B12 - Lớp: CDCNTT18B
 import { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View, useColorScheme } from 'react-native';
+import { ActivityIndicator, BackHandler, StyleSheet, View, useColorScheme } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useFonts } from 'expo-font';
-import { BeVietnamPro_400Regular } from '@expo-google-fonts/be-vietnam-pro/400Regular';
-import { BeVietnamPro_600SemiBold } from '@expo-google-fonts/be-vietnam-pro/600SemiBold';
-import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque/800ExtraBold';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import NoteDetailScreen from './src/screens/NoteDetailScreen';
 import NoteFormScreen from './src/screens/NoteFormScreen';
 import NotesListScreen from './src/screens/NotesListScreen';
 import { DARK, LIGHT, ThemeProvider, getLabel } from './src/theme';
+import useAppFonts from './src/useAppFonts';
 
 const HOUR = 3600 * 1000;
 const SAMPLE_NOTES = [
@@ -22,11 +19,7 @@ const SAMPLE_NOTES = [
 ];
 
 export default function App() {
-  const [fontsLoaded, fontError] = useFonts({
-    BeVietnamPro_400Regular,
-    BeVietnamPro_600SemiBold,
-    BricolageGrotesque_800ExtraBold,
-  });
+  const fontsReady = useAppFonts();
   const systemScheme = useColorScheme();
   const [chosenDark, setChosenDark] = useState(null); // null là theo cài đặt của máy
   const theme = (chosenDark ?? systemScheme === 'dark') ? DARK : LIGHT;
@@ -69,8 +62,13 @@ export default function App() {
     goList();
   };
 
-  // Phông chữ lỗi thì vẫn chạy với phông của máy
-  if (!fontsLoaded && !fontError) return null;
+  if (!fontsReady) {
+    return (
+      <View style={[styles.starting, { backgroundColor: theme.page }]}>
+        <ActivityIndicator size="large" color={theme.text} accessibilityLabel="Đang mở ứng dụng" />
+      </View>
+    );
+  }
 
   const onPaper = screen.name !== 'list';
   const background = screen.name === 'detail' && note ? getLabel(note.label).color : theme.page;
@@ -110,6 +108,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  starting: { flex: 1, justifyContent: 'center' },
   app: { flex: 1, alignItems: 'center' },
   // Trên máy tính, nội dung nằm giữa và không quá rộng
   frame: { flex: 1, width: '100%', maxWidth: 560 },
