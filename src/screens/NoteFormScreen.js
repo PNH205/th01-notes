@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import IconButton from '../components/IconButton';
-import { CONTENT_MAX, DANGER, INK, INK_SOFT, NOTE_COLORS, TITLE_MAX } from '../theme';
+import LabelPicker from '../components/LabelPicker';
+import { CONTENT_MAX, DANGER, FONT, INK, LABELS, TITLE_MAX, getLabel } from '../theme';
+
+// Màu chữ gợi ý, đủ đậm để đọc trên mọi màu nhãn
+const HINT = 'rgba(21, 22, 27, 0.72)';
 
 // note có giá trị là sửa, null là tạo mới
 export default function NoteFormScreen({ note, onSave, onCancel }) {
   const [title, setTitle] = useState(note?.title ?? '');
   const [content, setContent] = useState(note?.content ?? '');
-  const [color, setColor] = useState(note?.color ?? NOTE_COLORS[0].value);
+  const [label, setLabel] = useState(note?.label ?? LABELS[0].key);
   const [errors, setErrors] = useState({});
 
   const save = () => {
@@ -17,45 +21,37 @@ export default function NoteFormScreen({ note, onSave, onCancel }) {
     if (!content.trim()) found.content = 'Vui lòng nhập nội dung';
     setErrors(found);
     if (Object.keys(found).length === 0) {
-      onSave({ title: title.trim(), content: content.trim(), color });
+      onSave({ title: title.trim(), content: content.trim(), label });
     }
   };
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior="padding">
-      <View style={styles.bar}>
-        <IconButton icon="close" label="Hủy" onPress={onCancel} />
-        <Pressable accessibilityRole="button" style={styles.save} onPress={save}>
-          <Text style={styles.saveText}>Lưu</Text>
-        </Pressable>
-      </View>
-
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
-        <Text style={styles.heading} accessibilityRole="header">{note ? 'Sửa ghi chú' : 'Ghi chú mới'}</Text>
-
-        <View style={styles.colors}>
-          {NOTE_COLORS.map(({ value, name }) => (
-            <Pressable
-              key={value}
-              onPress={() => setColor(value)}
-              accessibilityRole="radio"
-              accessibilityLabel={`Màu ${name}`}
-              accessibilityState={{ checked: color === value }}
-              style={[styles.color, { backgroundColor: value }, color === value && styles.colorActive]}
-            >
-              {color === value && <Ionicons name="checkmark" size={20} color={INK} />}
-            </Pressable>
-          ))}
+    <SafeAreaView style={[styles.paper, { backgroundColor: getLabel(label).color }]}>
+      <KeyboardAvoidingView style={styles.screen} behavior="padding">
+        <View style={styles.bar}>
+          <IconButton icon="close" label="Hủy" onPress={onCancel} />
+          <Text style={styles.heading} accessibilityRole="header">{note ? 'Sửa ghi chú' : 'Ghi chú mới'}</Text>
+          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.save, pressed && styles.pressed]} onPress={save}>
+            <Text style={styles.saveText}>Lưu</Text>
+          </Pressable>
         </View>
 
-        <View style={[styles.paper, { backgroundColor: color }]}>
+        <LabelPicker
+          options={LABELS}
+          value={label}
+          onChange={setLabel}
+          active={{ background: INK, text: '#FFFFFF' }}
+          idle={{ background: 'rgba(255, 255, 255, 0.55)', text: INK }}
+        />
+
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
           <TextInput
             style={styles.title}
             value={title}
             onChangeText={(text) => { setTitle(text); setErrors({ ...errors, title: '' }); }}
             maxLength={TITLE_MAX}
             placeholder="Tiêu đề"
-            placeholderTextColor="#5A5642"
+            placeholderTextColor={HINT}
             accessibilityLabel="Tiêu đề"
           />
           {!!errors.title && <Text style={styles.error} accessibilityRole="alert">{errors.title}</Text>}
@@ -67,41 +63,41 @@ export default function NoteFormScreen({ note, onSave, onCancel }) {
             multiline
             textAlignVertical="top"
             placeholder="Viết điều bạn muốn nhớ"
-            placeholderTextColor="#5A5642"
+            placeholderTextColor={HINT}
             accessibilityLabel="Nội dung"
           />
           {!!errors.content && <Text style={styles.error} accessibilityRole="alert">{errors.content}</Text>}
-        </View>
+        </ScrollView>
+
         <Text style={styles.count}>{content.length}/{CONTENT_MAX} ký tự</Text>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, paddingHorizontal: 18 },
-  bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 },
-  save: { paddingVertical: 12, paddingHorizontal: 26, borderRadius: 23, backgroundColor: INK },
-  saveText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
-  body: { paddingBottom: 40 },
-  heading: { marginTop: 8, fontSize: 32, fontWeight: '800', letterSpacing: -0.5, color: INK },
-  colors: { flexDirection: 'row', gap: 12, marginVertical: 18 },
-  color: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  colorActive: { borderWidth: 3, borderColor: INK },
-  paper: { padding: 18, borderRadius: 24 },
-  title: { paddingVertical: 8, fontSize: 23, fontWeight: '800', color: INK, outlineWidth: 0, outlineStyle: 'solid' },
-  content: { minHeight: 220, paddingVertical: 8, fontSize: 17, lineHeight: 26, color: INK, outlineWidth: 0, outlineStyle: 'solid' },
+  // Màu nhãn phủ kín màn hình, nội dung vẫn nằm giữa trên máy tính
+  paper: { flex: 1, width: '100%', alignItems: 'center' },
+  screen: { flex: 1, width: '100%', maxWidth: 560, paddingHorizontal: 20 },
+  bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14 },
+  heading: { fontFamily: FONT.bold, fontSize: 17, color: INK },
+  save: { height: 48, justifyContent: 'center', paddingHorizontal: 24, borderRadius: 24, backgroundColor: INK },
+  saveText: { fontFamily: FONT.bold, fontSize: 16, color: '#FFFFFF' },
+  pressed: { transform: [{ scale: 0.95 }] },
+  body: { flexGrow: 1, paddingTop: 22 },
+  title: { paddingVertical: 6, fontFamily: FONT.heading, fontSize: 30, color: INK, outlineWidth: 0, outlineStyle: 'solid' },
+  content: { minHeight: 260, paddingVertical: 10, fontFamily: FONT.body, fontSize: 18, lineHeight: 30, color: INK, outlineWidth: 0, outlineStyle: 'solid' },
   error: {
     alignSelf: 'flex-start',
     marginVertical: 6,
-    paddingVertical: 5,
-    paddingHorizontal: 12,
-    borderRadius: 10,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
+    borderRadius: 14,
     overflow: 'hidden',
+    fontFamily: FONT.bold,
     fontSize: 14,
-    fontWeight: '700',
     color: DANGER,
     backgroundColor: '#FFFFFF',
   },
-  count: { marginTop: 10, fontSize: 13, textAlign: 'right', color: INK_SOFT },
+  count: { paddingVertical: 14, fontFamily: FONT.body, fontSize: 13, textAlign: 'right', color: INK },
 });

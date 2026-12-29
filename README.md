@@ -12,7 +12,10 @@
 ## Chức năng
 
 - Xem danh sách ghi chú dạng hai cột, bấm vào để xem chi tiết.
-- Thêm và sửa ghi chú, chọn một trong năm màu giấy.
+- Thêm và sửa ghi chú, chọn một trong năm nhãn. Mỗi nhãn có màu riêng.
+- Lọc ghi chú theo nhãn.
+- Ghim ghi chú quan trọng lên đầu danh sách.
+- Chuyển nền sáng hoặc tối. Lần đầu mở theo cài đặt của máy.
 - Báo lỗi khi tiêu đề hoặc nội dung để trống hay chỉ có khoảng trắng.
 - Hỏi lại trước khi xóa.
 - Tìm theo tiêu đề và nội dung, gõ không dấu vẫn tìm được.
@@ -21,18 +24,20 @@ Ghi chú được lưu bằng `useState` nên sẽ trở về dữ liệu mẫu 
 
 ## Công nghệ
 
-React Native, Expo SDK 58, React Hooks (`useState`, `useEffect`), `FlatList`, `TextInput`, `Pressable`, `Modal`.
+React Native, Expo SDK 58, React Hooks (`useState`, `useEffect`), `FlatList`, `TextInput`, `Pressable`, `Modal`, `Animated`, `Context`. Phông chữ Bricolage Grotesque và Be Vietnam Pro từ Google Fonts.
 
 ## Cấu trúc
 
 ```text
 App.js                          Lưu danh sách ghi chú và chuyển màn hình
-src/theme.js                    Màu sắc, giới hạn ký tự, định dạng ngày
+src/theme.js                    Màu sắc, phông chữ, nhãn, định dạng ngày
 src/screens/NotesListScreen.js  Màn hình danh sách
 src/screens/NoteDetailScreen.js Màn hình chi tiết
 src/screens/NoteFormScreen.js   Màn hình thêm và sửa
 src/components/NoteCard.js      Thẻ ghi chú
 src/components/SearchBox.js     Ô tìm kiếm
+src/components/LabelPicker.js   Hàng chọn nhãn
+src/components/FadeIn.js        Hiệu ứng xuất hiện
 src/components/IconButton.js    Nút biểu tượng
 src/components/ConfirmDialog.js Hộp thoại xác nhận xóa
 ```
@@ -82,6 +87,10 @@ npx expo start
 
 <img src="images/07-xac-nhan-xoa.png" alt="Xác nhận xóa" width="300">
 
+### Nền tối
+
+<img src="images/08-nen-toi.png" alt="Nền tối" width="300">
+
 ## Kết quả kiểm thử
 
 Kiểm thử trên Expo Web, khung màn hình cỡ điện thoại 390 x 844.
@@ -90,10 +99,12 @@ Kiểm thử trên Expo Web, khung màn hình cỡ điện thoại 390 x 844.
 | --- | --- |
 | Lưu khi tiêu đề và nội dung để trống | Hiện hai thông báo lỗi, không lưu |
 | Tiêu đề chỉ có khoảng trắng | Báo lỗi tiêu đề |
-| Thêm ghi chú hợp lệ | Ghi chú mới nằm đầu danh sách |
+| Thêm ghi chú hợp lệ | Ghi chú mới nằm ngay sau các ghi chú đã ghim |
 | Sửa rồi bấm hủy | Giữ nội dung cũ |
 | Sửa rồi bấm lưu | Hiện nội dung mới |
 | Xóa rồi chọn giữ lại | Ghi chú vẫn còn |
 | Xóa và xác nhận | Ghi chú biến mất |
+| Chọn nhãn "Công việc" | Chỉ còn ghi chú thuộc nhãn này |
+| Ghim ghi chú | Ghi chú chuyển lên đầu, hiện thành thẻ lớn |
 | Tìm "hoc react" | Ra ghi chú "Học React Native" |
 | Xóa hết ghi chú | Hiện lời nhắc viết ghi chú đầu tiên |
